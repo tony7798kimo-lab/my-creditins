@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>信用保險 (Credit Insurance) 視覺化資訊圖表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        accent: {
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e',
+                            purple: '#8b5cf6'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(51, 65, 85, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            background: rgba(51, 65, 85, 0.7);
+            border-color: rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f43f5e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glow-blue {
+            box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.3);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-800 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-purple flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
+                    <i class="fa-solid font-bold fa-shield-halved text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-white leading-tight">信用保險 <span class="text-xs font-normal text-brand-400 border border-brand-500/30 px-2 py-0.5 rounded-full ml-1">Credit Insurance</span></h1>
+                    <p class="text-xs text-slate-400">企業與金融領域的風險防護與業務加速器</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-300">
+                <a href="#definition" class="hover:text-brand-400 transition-colors">概念核心</a>
+                <a href="#types" class="hover:text-brand-400 transition-colors">三大類型</a>
+                <a href="#workflow" class="hover:text-brand-400 transition-colors">運作流程</a>
+                <a href="#value" class="hover:text-brand-400 transition-colors">核心價值</a>
+                <a href="#simulator" class="hover:text-brand-400 transition-colors">試算模擬</a>
+                <a href="#caveats" class="hover:text-brand-400 transition-colors">注意事項</a>
+            </nav>
+            <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-print"></i> 列印 / 匯出 PDF
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-12">
+
+        <section id="definition" class="relative overflow-hidden rounded-3xl glass-panel p-8 md:p-12 border border-slate-700/50 glow-blue">
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-accent-purple/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="grid md:grid-cols-12 gap-8 items-center relative z-10">
+                <div class="md:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-xs font-semibold">
+                        <i class="fa-solid fa-lightbulb"></i> 核心定義簡述
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-none">
+                        轉移買方違約風險的<br>
+                        <span class="gradient-text">金融安全盾牌</span>
+                    </h2>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                        <strong class="text-white">信用保險（Credit Insurance）</strong> 是一種專為轉移「債務人或買方因各種原因無法依約支付款項」風險的金融保障工具。
+                    </p>
+                    <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-sm text-slate-300 space-y-2">
+                        <div class="flex items-start gap-2">
+                            <i class="fa-solid fa-circle-check text-brand-400 mt-1"></i>
+                            <span><strong>賒銷（Open Account / Payment Terms）保障：</strong> 當企業允許客戶延期付款（如 30/60/90 天），能有效鎖定收匯安全。</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <i class="fa-solid fa-circle-check text-brand-400 mt-1"></i>
+                            <span><strong>四大多發風險防禦：</strong> 涵蓋客戶破產倒閉、惡意拖欠、商業糾紛及政治風險等經濟損失賠償。</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Comparison Graphic -->
+                <div class="md:col-span-5 bg-slate-900/80 p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+                    <h3 class="text-xs uppercase tracking-wider text-slate-400 font-bold border-b border-slate-800 pb-2">
+                        交易風險結構對比
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
+                            <div class="flex justify-between items-center text-xs font-semibold text-rose-400 mb-1">
+                                <span>無信用保險 (Uninsured Trade)</span>
+                                <span class="bg-rose-500/20 px-2 py-0.5 rounded">100% 壞帳風險</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                <div class="bg-rose-500 h-full w-full"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-2">一旦買方倒閉，企業需自行承受全額應收帳款損失，嚴重可能導致自身資金鏈斷裂。</p>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                            <div class="flex justify-between items-center text-xs font-semibold text-emerald-400 mb-1">
+                                <span>附信用保險 (Insured Trade)</span>
+                                <span class="bg-emerald-500/20 px-2 py-0.5 rounded">保障 80% - 90%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden flex">
+                                <div class="bg-emerald-500 h-full w-[85%]"></div>
+                                <div class="bg-amber-500 h-full w-[15%]" title="自負額 (10-20%)"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+                                <span><i class="fa-solid fa-shield text-emerald-400"></i> 保險理賠 85%</span>
+                                <span><i class="fa-solid fa-user-shield text-amber-400"></i> 自負額 15%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="types" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-brand-400 font-semibold text-sm tracking-widest uppercase">SECTION 01</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">信用保險的主要類型</h2>
+                    <p class="text-slate-400 text-sm mt-1">根據保障對象與交易場景的不同，主要劃分為三大領域：</p>
+                </div>
+                <!-- Interactive Filter Tabs -->
+                <div class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/50 self-start md:self-auto">
+                    <button onclick="switchType('all')" id="btn-all" class="type-tab px-4 py-1.5 rounded-lg text-xs font-medium bg-brand-600 text-white transition-all">全部預覽</button>
+                    <button onclick="switchType('trade')" id="btn-trade" class="type-tab px-4 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">貿易信用保險</button>
+                    <button onclick="switchType('consumer')" id="btn-consumer" class="type-tab px-4 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">消費者/貸款保險</button>
+                    <button onclick="switchType('political')" id="btn-political" class="type-tab px-4 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">政治風險保險</button>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6" id="type-cards-container">
+                <!-- Card 1: Trade Credit Insurance -->
+                <div class="type-card trade-type glass-panel p-6 rounded-2xl border-t-4 border-t-brand-500 hover:border-brand-400 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-xl font-bold mb-4">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-white">貿易信用保險</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-brand-500/20 text-brand-300">B2B 企業最常見</span>
+                    </div>
+                    <p class="text-slate-400 text-xs mt-1">Trade Credit Insurance / 應收帳款保險</p>
+                    <p class="text-slate-300 text-sm mt-3 leading-relaxed">
+                        主要保障企業在向買方提供賒銷付款（O/A、D/A）時，因買方無法付款所產生的帳款損失風險。
+                    </p>
+                    <hr class="border-slate-800 my-4">
+                    <ul class="space-y-2.5 text-xs text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-shop text-brand-400 mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">國內貿易信用保險：</strong>
+                                <p class="text-slate-400">保障本國本土買方的應收帳款滯納或破產。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-earth-americas text-brand-400 mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">出口貿易信用保險：</strong>
+                                <p class="text-slate-400">保障海外買方商業風險，並兼顧進口國的政治風險（如外匯管制、戰爭等）。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Card 2: Consumer / Loan Insurance -->
+                <div class="type-card consumer-type glass-panel p-6 rounded-2xl border-t-4 border-t-accent-purple hover:border-accent-purple/80 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl font-bold mb-4">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-white">消費者 / 貸款信用保險</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">個人與金融機構</span>
+                    </div>
+                    <p class="text-slate-400 text-xs mt-1">Consumer Credit / Loan Insurance</p>
+                    <p class="text-slate-300 text-sm mt-3 leading-relaxed">
+                        主要應用於個人金融與銀行放款範疇，保障放款機構或借款人因特定意外導致的還款失效。
+                    </p>
+                    <hr class="border-slate-800 my-4">
+                    <ul class="space-y-2.5 text-xs text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-house-chimney-crack text-purple-400 mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">房貸信用保險 / 信用保證：</strong>
+                                <p class="text-slate-400">當借款人無力償還房貸或信貸時，由保險公司代清償剩餘債務，防範銀行呆帳。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-heart-pulse text-purple-400 mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">信用壽險 / 失業保障：</strong>
+                                <p class="text-slate-400">借款人若因身故、嚴重殘疾或非自願失業失去還款能力，由保險人代為償還。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Card 3: Political Risk Insurance -->
+                <div class="type-card political-type glass-panel p-6 rounded-2xl border-t-4 border-t-accent-amber hover:border-accent-amber/80 transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl font-bold mb-4">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-white">政治風險保險</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">大型跨國投資/工程</span>
+                    </div>
+                    <p class="text-slate-400 text-xs mt-1">Political Risk Insurance (PRI)</p>
+                    <p class="text-slate-300 text-sm mt-3 leading-relaxed">
+                        應用於跨國大型投資、統包工程或國際貿易，防範海外國家主權政府政策突變所致的非商業損害。
+                    </p>
+                    <hr class="border-slate-800 my-4">
+                    <ul class="space-y-2.5 text-xs text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-vault text-amber-400 mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">外匯管制與資產徵用：</strong>
+                                <p class="text-slate-400">防範當地政府禁止貨幣自由兌換外匯匯出，或將私有資產強制國有化。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-person-military-rifle text-amber-400 mt-0.5"></i>
+                            <div>
+                                <strong class="text-white">政變與武裝衝突：</strong>
+                                <p class="text-slate-400">因動亂、戰爭或政府違約導致專案停擺或資金損失之保障。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="workflow" class="space-y-6">
+            <div>
+                <span class="text-brand-400 font-semibold text-sm tracking-widest uppercase">SECTION 02</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">信用保險如何運作？（以貿易信用保險為例）</h2>
+                <p class="text-slate-400 text-sm mt-1">從事前徵信調查到事後追償的典型 4 步驟流程：</p>
+            </div>
+
+            <!-- Workflow interactive cards -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 relative">
+                <!-- Step 1 -->
+                <div class="glass-card p-5 rounded-2xl relative overflow-hidden group cursor-pointer border-l-2 border-l-brand-500" onclick="showStepDetails(1)">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold text-sm">01</span>
+                        <i class="fa-solid fa-magnifying-glass-dollar text-slate-500 group-hover:text-brand-400 transition-colors"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base">1. 信用評估與授額</h3>
+                    <p class="text-xs text-slate-400 mt-2 line-clamp-3">
+                        保險公司分析買方的財務狀況與信用紀錄，為每一位買方設定一個保險公司認可的「信用額度（Credit Limit）」。
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-brand-400">
+                        <span>查看細節</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="glass-card p-5 rounded-2xl relative overflow-hidden group cursor-pointer border-l-2 border-l-brand-500" onclick="showStepDetails(2)">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold text-sm">02</span>
+                        <i class="fa-solid fa-truck-ramp-box text-slate-500 group-hover:text-brand-400 transition-colors"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base">2. 正常交易與出貨</h3>
+                    <p class="text-xs text-slate-400 mt-2 line-clamp-3">
+                        企業在經批准的信用額度內放心向買方出貨或提供服務，並約定付款期限（如 60 天或 90 天賒銷）。
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-brand-400">
+                        <span>查看細節</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="glass-card p-5 rounded-2xl relative overflow-hidden group cursor-pointer border-l-2 border-l-rose-500" onclick="showStepDetails(3)">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold text-sm">03</span>
+                        <i class="fa-solid fa-triangle-exclamation text-slate-500 group-hover:text-rose-400 transition-colors"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base">3. 發生違約或呆帳</h3>
+                    <p class="text-xs text-slate-400 mt-2 line-clamp-3">
+                        若買方宣佈破產，或逾期未付且超過約定的寬限期（Maturity Period / Waiting Period）。
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-rose-400">
+                        <span>查看細節</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="glass-card p-5 rounded-2xl relative overflow-hidden group cursor-pointer border-l-2 border-l-emerald-500" onclick="showStepDetails(4)">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">04</span>
+                        <i class="fa-solid fa-hand-holding-dollar text-slate-500 group-hover:text-emerald-400 transition-colors"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base">4. 申請理賠與追償</h3>
+                    <p class="text-xs text-slate-400 mt-2 line-clamp-3">
+                        企業向保險公司提交理賠申請。保險公司賠付約定比例（80%-90%），並進行後續法律追償。
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-emerald-400">
+                        <span>查看細節</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail Modal Container -->
+            <div id="step-modal" class="glass-panel p-6 rounded-2xl border border-brand-500/30 hidden animate-fadeIn">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-3">
+                    <h4 id="step-title" class="font-bold text-lg text-brand-300">步驟詳情</h4>
+                    <button onclick="closeStepModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <p id="step-desc" class="text-slate-300 text-sm leading-relaxed"></p>
+            </div>
+        </section>
+
+        <section id="value" class="space-y-6">
+            <div>
+                <span class="text-brand-400 font-semibold text-sm tracking-widest uppercase">SECTION 03</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">信用保險的核心價值與四大優點</h2>
+                <p class="text-slate-400 text-sm mt-1">信用保險不只是一張「防災保單」，更是企業強大的戰略擴展工具：</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Benefit 1 -->
+                <div class="glass-panel p-6 rounded-2xl space-y-3 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-rose-500/5 rounded-bl-full pointer-events-none group-hover:bg-rose-500/10 transition-colors"></div>
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-shield-virus"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-lg">防範呆帳風險</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        避免單一主要客戶倒閉造成企業資金鏈斷裂（化解客戶過度集中風險），穩固企業資產負債表。
+                    </p>
+                </div>
+
+                <!-- Benefit 2 -->
+                <div class="glass-panel p-6 rounded-2xl space-y-3 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-bl-full pointer-events-none group-hover:bg-emerald-500/10 transition-colors"></div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-chart-line font-bold"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-lg">促進業務拓展</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        有了保險防護，企業敢於給予新客戶或海外買方更具競爭力的賒銷條件（Open Account），搶佔市場佔有率。
+                    </p>
+                </div>
+
+                <!-- Benefit 3 -->
+                <div class="glass-panel p-6 rounded-2xl space-y-3 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-brand-500/5 rounded-bl-full pointer-events-none group-hover:bg-brand-500/10 transition-colors"></div>
+                    <div class="w-10 h-10 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-lg">改善融資條件</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        附有信用保險的應收帳款更容易獲得銀行融資（如應收帳款承購/保理 Factoring），並能享有更好的融資利率。
+                    </p>
+                </div>
+
+                <!-- Benefit 4 -->
+                <div class="glass-panel p-6 rounded-2xl space-y-3 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-purple-500/5 rounded-bl-full pointer-events-none group-hover:bg-purple-500/10 transition-colors"></div>
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-lg">免費徵信調查</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        保險公司擁有龐大的全球買方信用資料庫與專業風險預警系統，能即時為企業評估買方的財務健康度。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="simulator" class="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-700/60 space-y-6">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+                        <i class="fa-solid fa-calculator"></i> 理賠金額與自負額動態試算
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">信用保險試算模擬器</h2>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        拖動下方滑桿設定您的「應收帳款金額」與「保險賠付比例」，即時觀察在客戶發生壞帳違約時，保險理賠金額與企業自負額的分配情況。
+                    </p>
+                    
+                    <div class="space-y-4 pt-2">
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-300 mb-1">
+                                <span>應收帳款金額 (USD/TWD)</span>
+                                <span id="amount-val" class="font-bold text-brand-400 text-sm">$ 100,000</span>
+                            </div>
+                            <input type="range" id="input-amount" min="10000" max="1000000" step="10000" value="100000" 
+                                   class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500" oninput="updateCalculator()">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-300 mb-1">
+                                <span>保險賠付成數 (Coverage Rate)</span>
+                                <span id="rate-val" class="font-bold text-emerald-400 text-sm">90%</span>
+                            </div>
+                            <input type="range" id="input-rate" min="70" max="95" step="5" value="90" 
+                                   class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500" oninput="updateCalculator()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculator Visual Output Card & Doughnut Chart -->
+                <div class="lg:col-span-7 bg-slate-900/90 p-6 rounded-2xl border border-slate-800 grid sm:grid-cols-2 gap-6 items-center">
+                    <div class="space-y-4">
+                        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/50">
+                            <span class="text-xs text-slate-400 font-medium">保險公司理賠補償金</span>
+                            <div id="payout-result" class="text-2xl font-black text-emerald-400 mt-0.5">$ 90,000</div>
+                            <span class="text-[11px] text-slate-400">（有效挽回大幅度營運資金）</span>
+                        </div>
+                        
+                        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/50">
+                            <span class="text-xs text-slate-400 font-medium">企業自負損失額 (Deductible)</span>
+                            <div id="deductible-result" class="text-xl font-bold text-amber-400 mt-0.5">$ 10,000</div>
+                            <span class="text-[11px] text-slate-400">（防止道德風險之自留額）</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center justify-center">
+                        <div class="w-44 h-44 relative">
+                            <canvas id="chartPayout"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-400 text-center mt-2">風險承擔比例視覺化分佈</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="caveats" class="space-y-6">
+            <div>
+                <span class="text-brand-400 font-semibold text-sm tracking-widest uppercase">SECTION 04</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">使用信用保險的注意事項與理賠邊界</h2>
+                <p class="text-slate-400 text-sm mt-1">釐清哪些情境屬於信用保險的保障範圍，避免投保誤區：</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Caveat 1 -->
+                <div class="glass-panel p-6 rounded-2xl space-y-3 border-t-2 border-t-amber-500">
+                    <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
+                        1
+                    </div>
+                    <h3 class="font-bold text-white text-base">非 100% 全額賠付</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        為防止道德風險（Moral Hazard），保險公司通常提供 <strong>80% 至 90%</strong> 的保額賠付，企業仍需承擔剩餘 10%–20% 的自負額，以促使企業持續落實風險管控。
+                    </p>
+                </div>
+
+                <!-- Caveat 2 -->
+                <div class="glass-panel p-6 rounded-2xl space-y-3 border-t-2 border-t-rose-500">
+                    <div class="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold">
+                        2
+                    </div>
+                    <h3 class="font-bold text-white text-base">商業糾紛不在理賠範圍</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        若買方是因為「貨品瑕疵」、「遲延交貨」或「合約條款爭議」拒絕付款，保險公司會要求雙方先解決商業爭議，確定屬於純粹欠款後才會啟動理賠。
+                    </p>
+                </div>
+
+                <!-- Caveat 3 -->
+                <div class="glass-panel p-6 rounded-2xl space-y-3 border-t-2 border-t-brand-500">
+                    <div class="w-9 h-9 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold">
+                        3
+                    </div>
+                    <h3 class="font-bold text-white text-base">信用額度動態調整</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        信用保險並非一成不變。若保險公司監測到某個買方的財務狀況顯著惡化，可能會主動調降或撤銷該買方的信用額度，企業需密切注意額度更新通知。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Scenario Matrix Interactive Table -->
+            <div class="glass-panel p-6 rounded-2xl space-y-4">
+                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-brand-400"></i> 理賠情境快判表 (Is it Covered?)
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300 border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700 bg-slate-900/50 text-slate-400">
+                                <th class="p-3 font-semibold">發生情境 / 原因</th>
+                                <th class="p-3 font-semibold">是否理賠？</th>
+                                <th class="p-3 font-semibold">原因說明與處置</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800">
+                            <tr class="hover:bg-slate-800/30 transition-colors">
+                                <td class="p-3 font-medium text-white">買方破產、聲請重整倒閉</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">可理賠 ✓</span></td>
+                                <td class="p-3 text-slate-400">屬於典型商業信用風險，按保單比例賠付。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/30 transition-colors">
+                                <td class="p-3 font-medium text-white">買方無故拖欠且超過寬限期</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">可理賠 ✓</span></td>
+                                <td class="p-3 text-slate-400">經過約定等待期（如90天）未付即可申報理賠。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/30 transition-colors">
+                                <td class="p-3 font-medium text-white">進口國實施外匯管制無法匯款</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded bg-brand-500/20 text-brand-300 font-bold">出口保險理賠 ✓</span></td>
+                                <td class="p-3 text-slate-400">屬於政治風險範疇，涵蓋於出口信用保險中。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/30 transition-colors">
+                                <td class="p-3 font-medium text-white">買方聲稱貨品規格不符拒付</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">暫不理賠 ✕</span></td>
+                                <td class="p-3 text-slate-400">屬於商業貿易糾紛，需透過仲裁或訴訟釐清責任。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 pt-8 border-t border-slate-800 text-center text-xs text-slate-500 space-y-2">
+        <p>信用保險（Credit Insurance）資訊圖表導覽頁面 · 財務與風險管理知識庫</p>
+        <p>© 2026 Credit Insurance Visual Guide. Designed for clarity and interaction.</p>
+    </footer>
+
+    <script>
+        // Interactive Type Card Filter Function
+        function switchType(type) {
+            const cards = document.querySelectorAll('.type-card');
+            const buttons = document.querySelectorAll('.type-tab');
+
+            // Reset Tab Styles
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white');
+                btn.classList.add('text-slate-400');
+            });
+
+            // Highlight Active Tab
+            const activeBtn = document.getElementById('btn-' + type);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-brand-600', 'text-white');
+                activeBtn.classList.remove('text-slate-400');
+            }
+
+            // Filter Cards
+            cards.forEach(card => {
+                if (type === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    if (card.classList.contains(type + '-type')) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        // Workflow Details Data & Modal Logic
+        const stepData = {
+            1: {
+                title: "步驟 01：信用評估與授額（Credit Limit Assessment）",
+                desc: "保險公司的專業團隊會利用其龐大的全球資料庫，評估您目標買方的財務報表、付款歷史、行業風險及營運現況，給予一個認可的信用額度。企業在該額度內的交易才能享有保險保障。"
+            },
+            2: {
+                title: "步驟 02：正常交易與出貨（Normal Business Operation）",
+                desc: "企業可以在經核准的信用額度範圍內，安心地向買方提供競爭力較強的賒銷條款（如 O/A 30/60/90天）。出貨後企業需依規定向保險公司申報交易營業額。"
+            },
+            3: {
+                title: "步驟 03：發生違約或呆帳（Default / Insolvency）",
+                desc: "當買方突發破產倒閉、宣告重整，或者帳款到期後逾期未支付，經過規定的寬限期（如 60 天或 90 天等待期）後仍無法收回款項，即視為保險事故發生。"
+            },
+            4: {
+                title: "步驟 04：申請理賠與追償（Claim & Recovery）",
+                desc: "被保險企業向保險公司提交完整的出口單據與欠款證明。保險公司審核通過後，會迅速賠付損失金額的 80% 至 90%。隨後保險公司將代位行使追償權，向買方尋求法律途徑追討欠款。"
+            }
+        };
+
+        function showStepDetails(stepNum) {
+            const modal = document.getElementById('step-modal');
+            const title = document.getElementById('step-title');
+            const desc = document.getElementById('step-desc');
+
+            title.innerText = stepData[stepNum].title;
+            desc.innerText = stepData[stepNum].desc;
+            modal.classList.remove('hidden');
+        }
+
+        function closeStepModal() {
+            document.getElementById('step-modal').classList.add('hidden');
+        }
+
+        // Chart.js Setup for Calculator
+        let chartInstance = null;
+
+        function initChart(payout, deductible) {
+            const ctx = document.getElementById('chartPayout').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['保險公司理賠', '企業自負額'],
+                    datasets: [{
+                        data: [payout, deductible],
+                        backgroundColor: ['#10b981', '#f59e0b'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let value = context.raw || 0;
+                                    return ' $' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    cutout: '75%'
+                }
+            });
+        }
+
+        function updateCalculator() {
+            const amount = parseInt(document.getElementById('input-amount').value);
+            const ratePercent = parseInt(document.getElementById('input-rate').value);
+
+            const payout = Math.round(amount * (ratePercent / 100));
+            const deductible = amount - payout;
+
+            // Update UI Labels
+            document.getElementById('amount-val').innerText = '$ ' + amount.toLocaleString();
+            document.getElementById('rate-val').innerText = ratePercent + '%';
+
+            document.getElementById('payout-result').innerText = '$ ' + payout.toLocaleString();
+            document.getElementById('deductible-result').innerText = '$ ' + deductible.toLocaleString();
+
+            // Update Chart
+            if (chartInstance) {
+                chartInstance.data.datasets[0].data = [payout, deductible];
+                chartInstance.update();
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initChart(90000, 10000);
+            updateCalculator();
+        };
+    </script>
+</body>
+</html>
